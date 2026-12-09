@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import {computed, onMounted, onUnmounted, ref} from "vue";
 import DashboardHero from "./components/dashboard/DashboardHero.vue";
 import RecentReports from "./components/dashboard/RecentReports.vue";
 import ReportDrawer from "./components/dashboard/ReportDrawer.vue";
@@ -15,6 +15,7 @@ import {
 import { useThemeStore } from "./stores";
 import "./assets/base.css";
 import WhoisModal from "./components/tools/WhoisModal.vue";
+import { lookupIp } from '@/lib/rdap.js';
 
 // Stores
 const themeStore = useThemeStore();
@@ -30,11 +31,6 @@ const isDrawerOpen = ref(false);
 const isSettingsOpen = ref(false);
 const currentView = ref("dashboard"); // 'dashboard' | 'generator'
 const buildInfo = ref(null);
-
-const rdap = ref(null);
-const rdapLoading = ref(false);
-const rdapError = ref(null);
-const showRdapModal = ref(false);
 
 // Auto-refresh interval
 let refreshInterval = null;
@@ -157,6 +153,11 @@ onUnmounted(() => {
   }
 });
 
+const rdap = ref(null);
+const rdapLoading = ref(false);
+const rdapError = ref(null);
+const showRdapModal = ref(false);
+
 async function showRdap(ip) {
   rdap.value = null;
   rdapError.value = null;
@@ -164,67 +165,13 @@ async function showRdap(ip) {
   showRdapModal.value = true;
 
   try {
-    const response = await fetch(
-        `https://rdap.org/ip/${encodeURIComponent(ip.trim())}`,
-        {
-          headers: {
-            Accept: 'application/rdap+json, application/json'
-          }
-        }
-    );
-
-    if (!response.ok) {
-      throw new Error(`RDAP lookup failed: ${response.status}`);
-    }
-
-    const data = await response.json();
-
-    rdap.value = {
-      ...data,
-      status: data.status || [],
-      registered: getEventDate(data, 'registration'),
-      updated: getEventDate(data, 'last changed'),
-      entities: getEntities(data.entities || []),
-      remarks: (data.remarks || [])
-          .flatMap(r => r.description || [])
-    };
-
+    rdap.value = await lookupIp(ip);
   } catch (error) {
-    console.error(error);
+    console.error('RDAP lookup error:', error);
     rdapError.value = error.message;
   } finally {
     rdapLoading.value = false;
   }
-}
-
-function getEventDate(data, eventName) {
-  const event = (data.events || []).find(
-      e => e.eventAction === eventName
-  );
-
-  return event?.eventDate
-      ? new Date(event.eventDate).toLocaleString()
-      : null;
-}
-
-function getEntities(entities) {
-  return entities.map(entity => {
-    const vcard = entity.vcardArray?.[1] || [];
-
-    const getVcardValue = name => {
-      const item = vcard.find(v => v[0] === name);
-      return item ? item[3] : null;
-    };
-
-    return {
-      name: getVcardValue('fn') ||
-          getVcardValue('org') ||
-          entity.handle || 'Unknown',
-      email: getVcardValue('email'),
-      phone: getVcardValue('tel'),
-      roles: (entity.roles || []).join(', ')
-    };
-  });
 }
 </script>
 

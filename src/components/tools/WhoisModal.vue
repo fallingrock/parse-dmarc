@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted, onUnmounted, watch } from 'vue';
+import { getRdapDetails } from '@/lib/rdap.js';
 
 const props = defineProps({
   show: Boolean,
@@ -10,32 +11,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:show']);
 
-const rdapDetails = computed(() => {
-  if (!props.rdap) return [];
-
-  const data = props.rdap;
-
-  const fields = {
-    'IP Range': data.startAddress && data.endAddress
-        ? `${data.startAddress} - ${data.endAddress}`
-        : null,
-    'IP Version': data.ipVersion,
-    'Network Name': data.name,
-    'Network Type': data.type,
-    'Country': data.country,
-    'Registry': data.port43,
-    'Handle': data.handle,
-    'Parent Handle': data.parentHandle,
-    'Status': (data.status || []).join(', '),
-    'Registered': data.registered,
-    'Last Updated': data.updated
-  };
-
-  // noinspection JSUnusedLocalSymbols
-  return Object.entries(fields)
-      .filter(([_, value]) => value)
-      .map(([label, value]) => ({ label, value }));
-});
+const rdapDetails = computed(() => getRdapDetails(props.rdap));
 
 function close() {
   emit('update:show', false);
