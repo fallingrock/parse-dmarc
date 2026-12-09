@@ -33,7 +33,7 @@ const rdapDetails = computed(() => {
 
   // noinspection JSUnusedLocalSymbols
   return Object.entries(fields)
-      .filter(([key, value]) => value)
+      .filter(([_, value]) => value)
       .map(([label, value]) => ({ label, value }));
 });
 
@@ -203,19 +203,12 @@ onUnmounted(() => {
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
 }
 
-.rdap-header,
-.rdap-footer {
+.rdap-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 16px 20px;
   border-bottom: 1px solid var(--border-subtle);
-}
-
-.rdap-footer {
-  border-top: 1px solid #ddd;
-  border-bottom: none;
-  justify-content: flex-end;
 }
 
 .rdap-header h2 {
@@ -306,24 +299,6 @@ onUnmounted(() => {
   margin: 0 auto 12px;
 }
 
-.rdap-footer button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.rdap-footer button:hover {
-  background: var(--bg-app);
-  color: var(--text-main);
-}
 @keyframes rdap-spin {
   to { transform: rotate(360deg); }
 }

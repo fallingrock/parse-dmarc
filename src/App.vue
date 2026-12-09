@@ -219,8 +219,7 @@ function getEntities(entities) {
     return {
       name: getVcardValue('fn') ||
           getVcardValue('org') ||
-          entity.handle ||
-          'Unknown',
+          entity.handle || 'Unknown',
       email: getVcardValue('email'),
       phone: getVcardValue('tel'),
       roles: (entity.roles || []).join(', ')
