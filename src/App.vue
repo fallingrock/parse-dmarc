@@ -14,7 +14,7 @@ import {
 } from "./lib/api.js";
 import { useThemeStore } from "./stores";
 import "./assets/base.css";
-import RdapModal from "@/components/RdapModal.vue";
+import WhoisModal from "./components/tools/WhoisModal.vue";
 
 // Stores
 const themeStore = useThemeStore();
@@ -412,7 +412,7 @@ function getEntities(entities) {
                   :key="source.source_ip"
                   class="source-item"
                 >
-                  <div @click.prevent="showRdap(source.source_ip)" class="source-ip font-mono">{{ source.source_ip }}</div>
+                  <a @click.prevent="showRdap(source.source_ip)" class="source-ip font-mono">{{ source.source_ip }}</a>
                   <div class="source-stats">
                     <div class="source-count">
                       {{ formatNumber(source.count) }} messages
@@ -461,7 +461,7 @@ function getEntities(entities) {
               @view-details="openReportDetails"
             />
           </section>
-          <RdapModal
+          <WhoisModal
               v-model:show="showRdapModal"
               :rdap="rdap"
               :loading="rdapLoading"

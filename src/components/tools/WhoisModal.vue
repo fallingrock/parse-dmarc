@@ -61,7 +61,8 @@ onUnmounted(() => {
 
 <template>
   <Teleport to="body">
-    <div v-if="show" class="rdap-overlay" @click.self="close">
+    <Transition name="modal">
+      <div v-if="show" class="rdap-overlay rdap-backdrop" @click.self="close">
       <div
           class="rdap-modal"
           role="dialog"
@@ -69,9 +70,32 @@ onUnmounted(() => {
           aria-labelledby="rdap-title"
       >
         <header class="rdap-header">
-          <h3 id="rdap-title">IP Registration Information</h3>
+          <h2 class="rdap-title">
+            <svg width="20"
+                 height="20"
+                 fill="currentColor"
+                 class="bi bi-info-circle"
+                 viewBox="0 0 16 16"
+            >
+              <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+              <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/>
+            </svg>
+            IP Registration Information
+          </h2>
           <button class="rdap-close" @click="close" aria-label="Close">
-            &times;
+            <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            >
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
           </button>
         </header>
 
@@ -116,23 +140,47 @@ onUnmounted(() => {
             <section v-if="rdap.remarks?.length">
               <h4>Additional Information</h4>
               <ul>
-                <li v-for="(remark, index) in rdap.remarks" :key="index">
+                <template v-for="(remark, index) in rdap.remarks" :key="index">
+                  <li v-if="remark && String(remark).trim() !== ''">
                   {{ remark }}
                 </li>
+                </template>
               </ul>
             </section>
           </template>
         </main>
-
-        <footer class="rdap-footer">
-          <button @click="close">Close</button>
-        </footer>
       </div>
     </div>
+    </Transition>
   </Teleport>
 </template>
 
 <style scoped>
+.rdap-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.rdap-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 16px;
+}
+
+.rdap-title svg {
+  color: var(--text-muted);
+}
 .rdap-overlay {
   position: fixed;
   inset: 0;
@@ -145,24 +193,23 @@ onUnmounted(() => {
 }
 
 .rdap-modal {
-  background: white;
-  color: #222;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   width: 100%;
-  max-width: 650px;
-  max-height: 85vh;
-  display: flex;
-  flex-direction: column;
-  border-radius: 8px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+  max-width: 480px;
+  max-height: 90vh;
+  overflow: auto;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
 }
 
 .rdap-header,
 .rdap-footer {
-  padding: 16px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #ddd;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .rdap-footer {
@@ -171,16 +218,28 @@ onUnmounted(() => {
   justify-content: flex-end;
 }
 
-.rdap-header h3 {
+.rdap-header h2 {
   margin: 0;
   font-size: 18px;
 }
 
 .rdap-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
   border: none;
-  background: none;
-  font-size: 26px;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
   cursor: pointer;
+  transition: all 0.2s;
+}
+
+.rdap-close:hover {
+  background: var(--bg-app);
+  color: var(--text-main);
 }
 
 .rdap-content {
@@ -248,10 +307,23 @@ onUnmounted(() => {
 }
 
 .rdap-footer button {
-  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
   cursor: pointer;
+  transition: all 0.2s;
 }
 
+.rdap-footer button:hover {
+  background: var(--bg-app);
+  color: var(--text-main);
+}
 @keyframes rdap-spin {
   to { transform: rotate(360deg); }
 }
